@@ -1,0 +1,50 @@
+<div class="chat-container" style="display:flex; height:100vh;">
+  <div class="left-column" style="width:320px; border-right:1px solid #ddd; padding:12px; overflow:auto;">
+    <h4>Users & Groups</h4>
+
+    <div *ngFor="let c of contacts" style="display:flex; align-items:center; margin:8px 0; cursor:pointer;">
+      <img [src]="c.avatar" style="width:40px; height:40px; border-radius:20px; margin-right:8px;" />
+      <div style="flex:1;">
+        <div>{{ c.name }}</div>
+        <div style="font-size:12px; color:#666;">{{ c.lastMessage }}</div>
+      </div>
+      <button (click)="selectChatByContact(c)">Chat</button>
+    </div>
+
+    <hr />
+    <h4>Create Group</h4>
+    <input [(ngModel)]="groupName" placeholder="Group name" style="width:100%; margin-bottom:8px;" />
+
+    <div *ngFor="let u of allUsers" style="display:flex; align-items:center;">
+      <input type="checkbox" [checked]="selectedMemberIds.includes(u.id)" (change)="toggleMemberSelection(u.id)" />
+      <span style="margin-left:6px;">{{ u.displayName || u.userName }}</span>
+    </div>
+    <button (click)="createGroup()" style="margin-top:8px;">Create Group</button>
+
+    <hr />
+    <h4>Your Rooms</h4>
+    <div *ngFor="let r of rooms" style="padding:6px 0; cursor:pointer;" (click)="openRoom(r.Id)">
+      <strong>{{ r.Name || (r.IsGroup ? 'Group' : 'Chat') }}</strong>
+      <div style="font-size:12px; color:#666;">{{ r.LastMessage }}</div>
+    </div>
+  </div>
+
+  <div class="right-column" style="flex:1; display:flex; flex-direction:column;">
+    <div *ngIf="selectedChat" style="padding:12px; border-bottom:1px solid #ddd;">
+      <h3>{{ selectedChat.name }}</h3>
+    </div>
+
+    <div style="flex:1; padding:12px; overflow:auto;">
+      <div *ngFor="let msg of selectedChat?.messages" style="margin-bottom:10px;">
+        <div style="font-size:12px; color:#333;">{{ msg.senderId }}</div>
+        <div>{{ msg.text }}</div>
+        <div style="font-size:11px; color:#999;">{{ msg.timestamp | date:'short' }}</div>
+      </div>
+    </div>
+
+    <div style="padding:12px; border-top:1px solid #ddd; display:flex;">
+      <input [(ngModel)]="newMessage" style="flex:1; margin-right:8px;" placeholder="Type a message..." />
+      <button (click)="send()">Send</button>
+    </div>
+  </div>
+</div>

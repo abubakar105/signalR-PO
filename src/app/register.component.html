@@ -1,0 +1,7 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <input formControlName="userName" placeholder="Username" />
+  <input formControlName="displayName" placeholder="Display Name" />
+  <input type="password" formControlName="password" placeholder="Password" />
+  <button type="submit">Register</button>
+</form>
+<p *ngIf="error" class="error">{{ error }}</p>
