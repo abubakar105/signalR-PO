@@ -50,8 +50,8 @@ export class ChatService {
   }
 
   // Create group via API
-  createGroup(name: string, memberIds: string[]) {
-    const payload = { name, memberIds: memberIds.map(id => id) };
+  createGroup(data:any) {
+    const payload = { name: data.name, memberIds: data.memberIds.map((id: any) => id) };
     return this.http.post<{ roomId: string }>(`${this.apiUrl}/Contacts/createGroup`, payload);
   }
 
@@ -62,7 +62,17 @@ export class ChatService {
   getMessages(roomId: string, skip = 0, take = 50) {
     return this.http.get<ChatMessage[]>(`${this.apiUrl}/Contacts/${roomId}/messages?skip=${skip}&take=${take}`);
   }
+addMembersToGroup(roomId: string, userIds: string[]): Observable<any> {
+  return this.http.post(`${this.apiUrl}/contacts/${roomId}/members`, userIds);
+}
 
+/**
+ * Get group members
+ */
+getGroupMembers(roomId: string): Observable<any[]> {
+  // This endpoint might need to be implemented in your backend if not already available
+  return this.http.get<any[]>(`${this.apiUrl}/contacts/${roomId}/members`);
+}
   getContacts() {
     return this.http.get<ContactDto[]>(`${this.apiUrl}/Contacts`);
   }
@@ -86,18 +96,18 @@ export class ChatService {
         obs.next({ roomId: String(roomId), message: chatMsg });
       };
 
-      const groupHandler = (payload: any) => {
-        // payload contains room info; create a system message
-        const sysMsg: ChatMessage = { id: undefined, senderId: undefined, text: `Group "${payload.name}" created`, timestamp: new Date().toISOString() };
-        obs.next({ roomId: String(payload.roomId), message: sysMsg });
-      };
+      // const groupHandler = (payload: any) => {
+      //   // payload contains room info; create a system message
+      //   const sysMsg: ChatMessage = { id: undefined, senderId: undefined, text: `Group "${payload.name}" created`, timestamp: new Date().toISOString() };
+      //   obs.next({ roomId: String(payload.roomId), message: sysMsg });
+      // };
 
       this.hub.on('ReceiveMessage', handler);
-      this.hub.on('GroupCreated', groupHandler);
+      // this.hub.on('GroupCreated', groupHandler);
 
       return () => {
         try { this.hub.off('ReceiveMessage', handler); } catch {}
-        try { this.hub.off('GroupCreated', groupHandler); } catch {}
+        // try { this.hub.off('GroupCreated', groupHandler); } catch {}
       };
     });
   }

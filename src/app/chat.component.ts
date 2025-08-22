@@ -169,7 +169,8 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   createGroup() {
     if (!this.groupName.trim() || this.selectedMemberIds.length === 0) { alert('Name and members required'); return; }
-    this.chat.createGroup(this.groupName.trim(), this.selectedMemberIds).subscribe({
+    const payload = { name: this.groupName.trim(), memberIds: this.selectedMemberIds };
+    this.chat.createGroup(payload).subscribe({
       next: (res:any) => {
         const roomId = res.roomId;
         this.rooms.push({ Id: roomId, Name: this.groupName, IsGroup: true, Participants: this.selectedMemberIds, Messages: [], LastMessage: '' });
